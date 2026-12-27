@@ -1,7 +1,8 @@
-use rusqlite::{params, Connection};
+use rusqlite::{params, Connection, OptionalExtension};
 use serde::Serialize;
 use std::{fs, path::PathBuf, sync::Mutex};
-use sysinfo::{System, SystemExt};
+use sysinfo::System;
+use tauri::Manager;
 
 struct AppState {
     database: Mutex<Connection>,
@@ -21,7 +22,9 @@ struct SystemSnapshot {
 #[serde(rename_all = "camelCase")]
 struct LyricResult {
     id: i64,
+    #[serde(rename = "trackName")]
     name: String,
+    #[serde(rename = "artistName")]
     artist: String,
     duration: Option<f64>,
     synced_lyrics: Option<String>,
@@ -41,8 +44,8 @@ fn get_system_snapshot() -> SystemSnapshot {
     SystemSnapshot {
         platform: std::env::consts::OS.to_string(),
         os_version: System::long_os_version().unwrap_or_else(|| "Windows".into()),
-        total_memory_mb: system.total_memory() / 1024,
-        used_memory_mb: system.used_memory() / 1024,
+        total_memory_mb: system.total_memory() / (1024 * 1024),
+        used_memory_mb: system.used_memory() / (1024 * 1024),
         cpu_count: system.cpus().len(),
     }
 }
@@ -80,7 +83,7 @@ async fn search_lyrics(title: String, artist: String) -> Result<Vec<LyricResult>
 pub fn run() {
     tauri::Builder::default()
         .setup(|app| {
-            let path = database_path(app.handle())?;
+            let path = database_path(app.handle()).map_err(std::io::Error::other)?;
             let db = Connection::open(path)?;
             db.execute_batch(
                 "PRAGMA journal_mode=WAL;
