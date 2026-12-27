@@ -1,4 +1,5 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 
 export type SystemSnapshot = {
   platform: string;
@@ -26,6 +27,14 @@ export async function savePreference(key: string, value: string): Promise<void> 
 export async function readPreference(key: string): Promise<string | null> {
   if (!desktopAvailable) return localStorage.getItem(`mynotch:${key}`);
   return invoke<string | null>("read_preference", { key });
+}
+
+export async function minimizeWindow(): Promise<void> {
+  if (desktopAvailable) await getCurrentWindow().minimize();
+}
+
+export async function closeWindow(): Promise<void> {
+  if (desktopAvailable) await getCurrentWindow().close();
 }
 
 export async function searchLyrics(title: string, artist: string) {
