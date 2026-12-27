@@ -63,9 +63,32 @@ npm run tauri build
 
 The GitHub Actions workflow builds the Windows installer on a Windows runner and publishes it as a downloadable workflow artifact.
 
-## Status
+## Implementation status
 
-This repository is the foundation and implementation workspace. Features are added incrementally and documented as their native integrations are implemented and tested. Do not treat a visible control as production-ready until its platform integration is connected and verified.
+### Working in the current foundation
+- React + TypeScript desktop interface and responsive dashboard layout
+- Expandable notch-style panel inside the app window
+- Live local clock and date
+- Focus timer with selectable presets and pause/resume
+- Quick task list for the current session
+- Rust system snapshot command (OS, memory, processor count)
+- SQLite-backed preference read/write commands
+- LRCLIB search command in the Rust layer
+- Native Tauri minimize and close actions
+- Windows NSIS packaging configuration and CI workflow
+
+### Planned native integrations (not yet complete)
+- A separate always-on-top floating notch window and global hotkeys
+- Real Windows media-session controls and synchronized lyrics UI
+- Native dock, app discovery, pinning, running-app indicators, and window previews
+- Windows quick settings for audio, brightness, network, Bluetooth, and power
+- Notification center and focus/quiet-hours integration
+- Persistent tasks, notes, calendar providers, and weather provider
+- Full-screen standby canvas and multi-monitor placement
+- Game overlay, FPS/CPU/GPU telemetry, and per-game profiles
+- Startup registration, update delivery, and signed production installer
+
+Controls that depend on these integrations are presented as previews or planned modules; they are not represented as working native features yet. The first Windows build must pass GitHub Actions before an installer can be called verified.
 
 ## License
 
