@@ -1,0 +1,41 @@
+name: Build Windows installer
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install WebView2 and Windows build prerequisites
+        shell: pwsh
+        run: |
+          rustup target add x86_64-pc-windows-msvc
+      - name: Install frontend dependencies
+        run: npm install
+      - name: Build Tauri application
+        run: npm run tauri -- build
+      - name: Upload NSIS installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyNotch-Windows-Installer
+          path: src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+          retention-days: 30
