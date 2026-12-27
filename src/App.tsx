@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Activity, AppWindow, BatteryFull, CalendarDays, Check, ChevronDown, CircleHelp,
   Clock3, CloudSun, Command, Gamepad2, Headphones, LayoutDashboard, ListTodo,
