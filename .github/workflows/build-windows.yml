@@ -25,14 +25,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
       - name: Install Windows target
         shell: pwsh
         run: rustup target add x86_64-pc-windows-msvc
 
       - name: Install frontend dependencies
-        run: npm ci
+        run: npm install
 
       - name: Build installer and portable package
         run: npm run build:windows
