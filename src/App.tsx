@@ -5,7 +5,7 @@ import {
   Minus, Music2, Plus, Settings2, ShieldCheck, Sparkles, Timer,
   Wifi, X,
 } from "lucide-react";
-import { desktopAvailable, getSystemSnapshot, readPreference, savePreference, type SystemSnapshot } from "./lib/native";
+import { closeWindow, desktopAvailable, getSystemSnapshot, minimizeWindow, readPreference, savePreference, type SystemSnapshot } from "./lib/native";
 
 type Section = "Overview" | "Dock & apps" | "Widgets" | "Focus tools" | "Music & lyrics" | "Game mode" | "Settings";
 type Task = { id: number; title: string; done: boolean };
@@ -33,6 +33,7 @@ function App() {
   ]);
   const [newTask, setNewTask] = useState("");
   const [snapshot, setSnapshot] = useState<SystemSnapshot | null>(null);
+  const [currentTime, setCurrentTime] = useState(() => new Date());
   const [notice, setNotice] = useState("All systems ready");
   const [dockEnabled, setDockEnabled] = useState(true);
   const [standbyEnabled, setStandbyEnabled] = useState(false);
@@ -41,6 +42,11 @@ function App() {
     getSystemSnapshot().then(setSnapshot).catch(() => setNotice("System metrics unavailable"));
     readPreference("dockEnabled").then(v => v !== null && setDockEnabled(v === "true")).catch(() => {});
     readPreference("standbyEnabled").then(v => v !== null && setStandbyEnabled(v === "true")).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    const clock = window.setInterval(() => setCurrentTime(new Date()), 1000);
+    return () => window.clearInterval(clock);
   }, []);
 
   useEffect(() => {
@@ -53,7 +59,7 @@ function App() {
     if (secondsLeft === 0) { setRunning(false); setNotice("Focus session complete"); }
   }, [secondsLeft]);
 
-  const time = useMemo(() => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), []);
+  const time = currentTime.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   const progress = Math.max(0, Math.min(100, ((minutes * 60 - secondsLeft) / (minutes * 60)) * 100));
   const setPreference = async (key: string, value: boolean) => {
     try { await savePreference(key, String(value)); setNotice("Preference saved locally"); }
@@ -72,7 +78,7 @@ function App() {
       <header className="topbar">
         <div className="brand"><div className="brand-mark"><span /></div><span>my<span className="brand-accent">notch</span></span><span className="version">BETA</span></div>
         <div className="topbar-center"><span className="live-dot" /> {notice}</div>
-        <div className="topbar-right"><span className="system-chip"><Wifi size={13} /> Connected</span><button className="icon-button" aria-label="Help"><CircleHelp size={17} /></button><button className="window-button" aria-label="Minimize"><Minus size={16} /></button><button className="window-button close" aria-label="Close"><X size={16} /></button></div>
+        <div className="topbar-right"><span className="system-chip"><Wifi size={13} /> Connected</span><button className="icon-button" aria-label="Help"><CircleHelp size={17} /></button><button className="window-button" aria-label="Minimize" onClick={() => void minimizeWindow()}><Minus size={16} /></button><button className="window-button close" aria-label="Close" onClick={() => void closeWindow()}><X size={16} /></button></div>
       </header>
 
       <section className={`notch-shell ${expanded ? "is-expanded" : ""}`}>
@@ -95,7 +101,7 @@ function App() {
           {section === "Overview" && <div className="overview-grid">
             <div className="hero-card"><div className="hero-orb"><Sparkles size={25} /></div><div className="hero-copy"><span className="eyebrow">YOUR SPACE IS READY</span><h2>Make room for<br /><em>what matters.</em></h2><p>Your tools, updates, and focus sessions—right where you need them.</p><button className="primary-button" onClick={() => setSection("Widgets")}>Explore your workspace <span>↗</span></button></div><div className="hero-decoration">N</div></div>
             <div className="stat-card"><div className="card-top"><span>LOCAL SYSTEM</span><Activity size={16} /></div><div className="stat-value">{snapshot ? `${Math.round(snapshot.usedMemoryMb / 1024)} GB` : "—"}<small> / {snapshot ? `${Math.round(snapshot.totalMemoryMb / 1024)} GB` : "RAM"}</small></div><div className="meter"><span style={{ width: snapshot && snapshot.totalMemoryMb ? `${snapshot.usedMemoryMb / snapshot.totalMemoryMb * 100}%` : "0%" }} /></div><div className="stat-foot">{snapshot ? `${snapshot.cpuCount} logical processors · ${snapshot.osVersion}` : "Native system metrics connect in desktop build"}</div></div>
-            <div className="widget-card clock-card"><div className="card-top"><span>LOCAL TIME</span><Clock3 size={16} /></div><div className="clock">{new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</div><div className="clock-date">{new Date().toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })}</div><div className="clock-bottom"><span className="live-dot" /> System local time</div></div>
+            <div className="widget-card clock-card"><div className="card-top"><span>LOCAL TIME</span><Clock3 size={16} /></div><div className="clock">{time}</div><div className="clock-date">{currentTime.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })}</div><div className="clock-bottom"><span className="live-dot" /> System local time</div></div>
             <div className="widget-card tasks-card"><div className="card-top"><span>QUICK TASKS</span><ListTodo size={16} /></div><div className="task-list">{tasks.slice(0, 3).map(task => <label className="task-row" key={task.id}><input type="checkbox" checked={task.done} onChange={() => setTasks(items => items.map(t => t.id === task.id ? { ...t, done: !t.done } : t))} /><span>{task.title}</span></label>)}</div><div className="task-add"><input value={newTask} onChange={e => setNewTask(e.target.value)} onKeyDown={e => e.key === "Enter" && addTask()} placeholder="Add a task..." /><button onClick={addTask} aria-label="Add task"><Plus size={15} /></button></div></div>
             <div className="widget-card focus-card"><div className="card-top"><span>FOCUS TIMER</span><Timer size={16} /></div><div className="focus-content"><div className="focus-ring" style={{ background: `conic-gradient(var(--mint) ${progress}%, #292d34 0)` }}><div><strong>{String(Math.floor(secondsLeft / 60)).padStart(2, "0")}:{String(secondsLeft % 60).padStart(2, "0")}</strong><small>{running ? "FOCUSING" : "READY"}</small></div></div><div className="focus-actions"><strong>Deep work</strong><small>{minutes} minute session</small><button className="mini-button" onClick={() => { if (secondsLeft === 0) setSecondsLeft(minutes * 60); setRunning(v => !v); }}>{running ? "Pause session" : "Start focus"}</button></div></div></div>
             <div className="widget-card quick-card"><div className="card-top"><span>QUICK ACCESS</span><Command size={16} /></div><div className="quick-actions"><button onClick={() => setExpanded(v => !v)}><span><Sparkles size={17} /></span>Notch space</button><button onClick={() => setSection("Music & lyrics")}><span><Music2 size={17} /></span>Music</button><button onClick={() => setSection("Game mode")}><span><Gamepad2 size={17} /></span>Game mode</button><button onClick={() => setSection("Settings")}><span><Settings2 size={17} /></span>Preferences</button></div></div>
