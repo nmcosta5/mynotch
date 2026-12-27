@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import {
   Activity, AppWindow, BatteryFull, CalendarDays, Check, ChevronDown, CircleHelp,
   Clock3, CloudSun, Command, Gamepad2, Headphones, LayoutDashboard, ListTodo,
-  Minus, Moon, Music2, Plus, Search, Settings2, ShieldCheck, Sparkles, Timer,
-  Volume2, Wifi, X,
+  Minus, Music2, Plus, Settings2, ShieldCheck, Sparkles, Timer,
+  Wifi, X,
 } from "lucide-react";
 import { desktopAvailable, getSystemSnapshot, readPreference, savePreference, type SystemSnapshot } from "./lib/native";
 
