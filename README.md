@@ -55,19 +55,19 @@ Run the desktop app:
 npm run tauri dev
 ```
 
-Build the Windows installer locally:
+Build both Windows packages locally:
 
 ```powershell
-npm run tauri build
+npm run build:windows
 ```
 
-The NSIS installer is written to `src-tauri/target/release/bundle/nsis/`.
+This runs the Tauri release build and then creates `MyNotch-Windows-Portable.zip` in the repository root. The NSIS installer is written to `src-tauri/target/release/bundle/nsis/`, and the portable executable is also available at `src-tauri/target/release/mynotch.exe`.
 
-### Portable build
+To build only the Tauri installer and executable, use `npm run tauri -- build`. To package the portable ZIP after a successful build, use `npm run package:portable`.
 
-The release executable is available at `src-tauri/target/release/mynotch.exe`. You can copy it to a folder and run it without installing MyNotch. The portable executable still requires the Microsoft Edge WebView2 Runtime on the target PC. It does not bundle the WebView2 runtime itself.
+The portable package does not install MyNotch or require administrator privileges, but it still requires the Microsoft Edge WebView2 Runtime on the target PC; the WebView2 runtime itself is not bundled.
 
-The GitHub Actions workflow builds both packages on a Windows runner and publishes two downloadable artifacts: `MyNotch-Windows-Installer` (NSIS `.exe`) and `MyNotch-Windows-Portable` (ZIP containing the portable executable and a short README).
+GitHub Actions builds both packages on a Windows runner and publishes two downloadable artifacts: `MyNotch-Windows-Installer` (NSIS `.exe`) and `MyNotch-Windows-Portable` (ZIP containing the portable executable and README).
 
 ## Implementation status
 
