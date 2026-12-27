@@ -34,30 +34,8 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci
 
-      - name: Build Tauri application
-        run: npm run tauri -- build
-
-      - name: Prepare portable package
-        shell: pwsh
-        run: |
-          $portable = "portable/MyNotch"
-          New-Item -ItemType Directory -Force -Path $portable | Out-Null
-          Copy-Item "src-tauri/target/release/mynotch.exe" "$portable/MyNotch.exe"
-          @'
-          MyNotch Portable
-          ================
-
-          Run MyNotch.exe to launch the application.
-
-          Requirements:
-          - Windows 10 or Windows 11, 64-bit
-          - Microsoft Edge WebView2 Runtime
-
-          This portable package does not install MyNotch or require administrator
-          privileges. Application data and settings are stored in the current
-          Windows user's local application data directory.
-          '@ | Set-Content "$portable/README.txt"
-          Compress-Archive -Path "$portable/*" -DestinationPath "MyNotch-Windows-Portable.zip" -Force
+      - name: Build installer and portable package
+        run: npm run build:windows
 
       - name: Upload NSIS installer
         uses: actions/upload-artifact@v4
