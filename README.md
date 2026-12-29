@@ -1,5 +1,13 @@
 # MyNotch
 
+[![Build Windows packages](https://github.com/nmcosta5/mynotch/actions/workflows/build-windows.yml/badge.svg)](https://github.com/nmcosta5/mynotch/actions/workflows/build-windows.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Platform: Windows 10/11](https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6?logo=windows&logoColor=white)](#)
+[![Tauri 2](https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white)](https://tauri.app)
+[![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Rust](https://img.shields.io/badge/Rust-stable-000000?logo=rust&logoColor=white)](https://www.rust-lang.org)
+
 A free, native-feeling Windows productivity notch and desktop companion.
 
 MyNotch is designed as a lightweight alternative to feature-gated desktop notch utilities. It combines a Rust core, Tauri 2 shell, and React + TypeScript interface. Features are intended to remain free; optional integrations may use public services or user-provided credentials, but the core app does not require a subscription.
