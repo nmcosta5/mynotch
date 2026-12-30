@@ -13,14 +13,20 @@
     "windows": [{
       "label": "main",
       "title": "MyNotch",
-      "width": 1180,
-      "height": 780,
-      "minWidth": 780,
-      "minHeight": 620,
-      "center": true,
+      "width": 560,
+      "height": 96,
+      "minWidth": 560,
+      "minHeight": 96,
+      "maxWidth": 560,
+      "maxHeight": 410,
+      "center": false,
+      "focus": false,
       "decorations": false,
-      "transparent": false,
-      "resizable": true
+      "transparent": true,
+      "resizable": false,
+      "alwaysOnTop": true,
+      "skipTaskbar": true,
+      "shadow": false
     }],
     "security": {
       "csp": "default-src 'self'; img-src 'self' asset: http://asset.localhost data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; connect-src ipc: http://ipc.localhost https://lrclib.net https://*.open-meteo.com"

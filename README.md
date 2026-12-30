@@ -8,34 +8,37 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Rust](https://img.shields.io/badge/Rust-stable-000000?logo=rust&logoColor=white)](https://www.rust-lang.org)
 
-A free, native-feeling Windows productivity notch and desktop companion.
+**MyNotch is a notch, not a dashboard.** It is a small, transparent, always-on-top Windows utility that lives at the top-center of the desktop. Click the pill to expand a compact interactive panel; collapse it to return to a minimal status surface.
 
-MyNotch is designed as a lightweight alternative to feature-gated desktop notch utilities. It combines a Rust core, Tauri 2 shell, and React + TypeScript interface. Features are intended to remain free; optional integrations may use public services or user-provided credentials, but the core app does not require a subscription.
+## Product principles
 
-## Product direction
+- **Notch-only UI:** no full-screen workspace, sidebar, dashboard, or separate app pages.
+- **Native Windows presence:** borderless transparent window, always-on-top, hidden from the taskbar, and positioned at the top-center of the active monitor.
+- **Compact by default:** the collapsed pill stays small and out of the way.
+- **Progressive disclosure:** controls and information appear inside the notch only when expanded.
+- **Local-first:** preferences and app data remain on-device; optional online services are called only for their feature.
+- **Lightweight stack:** Rust + Tauri 2 + React + TypeScript; no Electron runtime.
 
-- **Native-first core:** Rust + Windows APIs for system integration.
-- **Lightweight shell:** Tauri 2; no Electron runtime.
-- **Frontend:** React, TypeScript, Vite, and CSS.
-- **Local-first:** settings and app data stored locally; no account required.
-- **Windows target:** Windows 10/11, x64, NSIS installer.
-- **Privacy:** no telemetry by default; integrations are opt-in.
+## Notch modules
 
-## Feature roadmap
+- **Overview:** date, time, and quick entry points.
+- **Focus:** configurable 15, 25, 45, and 60-minute focus timer.
+- **Lyrics:** LRCLIB search and lyric display.
+- **System:** Windows memory and processor information.
 
-- Dynamic notch / compact status surface and expandable dashboard
-- App dock, launcher, pinned apps, running-app indicators
-- Quick controls for volume, brightness, Wi-Fi/Bluetooth status, and power actions where Windows APIs permit
-- Windows media-session controls and LRCLIB synchronized lyrics
-- Notifications and notification focus mode
-- Widgets: clock, calendar, tasks, notes, battery, weather, world clock, and shortcuts
-- Productivity tools: Pomodoro, timers, agenda, quick notes, color picker, and screenshot shortcuts
-- Standby full-screen clock and music/lyrics views
-- Game mode overlay and session dashboard, limited to metrics available through supported Windows interfaces
-- Multi-monitor-aware positioning and per-display settings
-- Local SQLite-backed preferences and data
+## Planned Windows integrations
 
-Some Windows controls and metrics depend on hardware, drivers, Windows permissions, or supported APIs. Unsupported controls will be shown as unavailable rather than simulated as working.
+These modules are part of the notch experience, not standalone pages:
+
+- Windows media sessions: active track, album art, playback controls, progress, and lyrics.
+- Notifications: compact previews, actionable notifications, and quiet hours.
+- Quick controls: volume, brightness, Wi-Fi/Bluetooth status, and power actions where Windows APIs and hardware permit.
+- Clipboard history, quick notes, reminders, and calendar peek.
+- Battery and network status, weather, and optional provider-backed information.
+- Startup launch, global hotkey, monitor-aware placement, and per-monitor preferences.
+- Gaming-aware compact status and quiet mode.
+
+Windows controls and telemetry will only be marked as active when connected to a real supported API. Unsupported capabilities will be shown as unavailable, not simulated.
 
 ## Development
 
@@ -51,58 +54,31 @@ Install dependencies:
 npm install
 ```
 
-Run the frontend:
-
-```powershell
-npm run dev
-```
-
-Run the desktop app:
+Run the desktop notch:
 
 ```powershell
 npm run tauri dev
 ```
 
-Build both Windows packages locally:
+Build the Windows installer and portable package:
 
 ```powershell
 npm run build:windows
 ```
 
-This runs the Tauri release build and then creates `MyNotch-Windows-Portable.zip` in the repository root. The NSIS installer is written to `src-tauri/target/release/bundle/nsis/`, and the portable executable is also available at `src-tauri/target/release/mynotch.exe`.
+The NSIS installer is written to `src-tauri/target/release/bundle/nsis/`. The portable ZIP is written to the repository root and requires the Microsoft Edge WebView2 Runtime on the target PC.
 
-To build only the Tauri installer and executable, use `npm run tauri -- build`. To package the portable ZIP after a successful build, use `npm run package:portable`.
+## Current implementation status
 
-The portable package does not install MyNotch or require administrator privileges, but it still requires the Microsoft Edge WebView2 Runtime on the target PC; the WebView2 runtime itself is not bundled.
+- Notch-only transparent window and compact/expanded layouts.
+- Top-center placement on the current monitor and always-on-top/taskbar behavior.
+- Live clock and date.
+- Focus timer with presets, pause, and reset.
+- LRCLIB lyric search and lyric display.
+- Native system memory and processor snapshot.
+- Windows installer and portable packaging workflow.
 
-GitHub Actions builds both packages on a Windows runner and publishes two downloadable artifacts: `MyNotch-Windows-Installer` (NSIS `.exe`) and `MyNotch-Windows-Portable` (ZIP containing the portable executable and README).
-
-## Implementation status
-
-### Working in the current foundation
-- React + TypeScript desktop interface and responsive dashboard layout
-- Expandable notch-style panel inside the app window
-- Live local clock and date
-- Focus timer with selectable presets and pause/resume
-- Quick task list for the current session
-- Rust system snapshot command (OS, memory, processor count)
-- SQLite-backed preference read/write commands
-- LRCLIB search command in the Rust layer
-- Native Tauri minimize and close actions
-- Windows NSIS packaging configuration and CI workflow
-
-### Planned native integrations (not yet complete)
-- A separate always-on-top floating notch window and global hotkeys
-- Real Windows media-session controls and synchronized lyrics UI
-- Native dock, app discovery, pinning, running-app indicators, and window previews
-- Windows quick settings for audio, brightness, network, Bluetooth, and power
-- Notification center and focus/quiet-hours integration
-- Persistent tasks, notes, calendar providers, and weather provider
-- Full-screen standby canvas and multi-monitor placement
-- Game overlay, FPS/CPU/GPU telemetry, and per-game profiles
-- Startup registration, update delivery, and signed production installer
-
-Controls that depend on these integrations are presented as previews or planned modules; they are not represented as working native features yet. The first Windows build must pass GitHub Actions before an installer can be called verified.
+Media session controls, native notification actions, quick settings, clipboard history, startup registration, and game telemetry still require dedicated Windows API integrations. They are not yet advertised as working.
 
 ## License
 
