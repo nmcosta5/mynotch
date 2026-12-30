@@ -1,10 +1,10 @@
 import { useEffect, useState, type FormEvent } from "react";
 import {
-  Activity, BatteryCharging, CalendarDays, Check, ChevronDown, Clock3,
-  Headphones, Music2, Pause, Play, Search, Sparkles, Timer, Volume2,
+  Activity, BatteryCharging, CalendarDays, Check, ChevronDown,
+  Headphones, Music2, Pause, Play, Search, Sparkles, Timer,
 } from "lucide-react";
 import { LogicalSize, PhysicalPosition } from "@tauri-apps/api/dpi";
-import { getCurrentWindow } from "@tauri-apps/api/window";
+import { currentMonitor, getCurrentWindow } from "@tauri-apps/api/window";
 import { desktopAvailable, getSystemSnapshot, searchLyrics, type SystemSnapshot } from "./lib/native";
 
 type Panel = "home" | "focus" | "lyrics" | "system";
@@ -61,7 +61,7 @@ function App() {
     let cancelled = false;
     const place = async () => {
       try {
-        const monitor = await appWindow.currentMonitor();
+        const monitor = await currentMonitor();
         if (!monitor || cancelled) return;
         const width = 560 * monitor.scaleFactor;
         const x = monitor.position.x + Math.round((monitor.size.width - width) / 2);
