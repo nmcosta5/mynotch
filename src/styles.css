@@ -7,7 +7,7 @@ button,input{font:inherit}
 button{color:inherit;cursor:pointer}
 button:disabled{cursor:not-allowed;opacity:.4}
 .notch-app{width:560px;height:100%;position:relative;margin:0 auto;padding:0 8px;overflow:visible;pointer-events:none}
-.notch-stage{width:100%;display:flex;align-items:flex-start;justify-content:center;flex-direction:column;pointer-events:none}
+.notch-stage{width:100%;display:flex;align-items:center;justify-content:flex-start;flex-direction:column;pointer-events:none}
 .notch-shell{pointer-events:auto;position:relative;width:348px;max-width:calc(100% - 16px);max-height:62px;overflow:hidden;border:1px solid rgba(255,255,255,.12);border-top:0;border-radius:0 0 26px 26px;background:linear-gradient(180deg,#030405 0%,#080a0d 100%);box-shadow:0 12px 35px rgba(0,0,0,.46),inset 0 1px rgba(255,255,255,.06);backdrop-filter:blur(26px);transition:width .28s cubic-bezier(.2,.8,.2,1),max-height .32s cubic-bezier(.2,.8,.2,1),border-radius .28s ease}
 .notch-shell.is-expanded{width:520px;max-height:450px;border-radius:0 0 24px 24px}
 .notch-pill{pointer-events:auto;width:100%;height:62px;display:grid;grid-template-columns:1fr 1.35fr 1fr;align-items:center;padding:0 18px;border:0;border-radius:0;background:transparent;box-shadow:none;transition:none}
