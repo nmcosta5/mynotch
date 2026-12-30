@@ -1,8 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   Activity, BatteryCharging, CalendarDays, Check, ChevronDown, Clock3,
-  Command, Headphones, Music2, Pause, Play, Search, Sparkles, Timer,
-  Volume2, X,
+  Headphones, Music2, Pause, Play, Search, Sparkles, Timer, Volume2,
 } from "lucide-react";
 import { LogicalSize, PhysicalPosition } from "@tauri-apps/api/dpi";
 import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -22,7 +21,7 @@ const appWindow = desktopAvailable ? getCurrentWindow() : null;
 
 async function setWindowExpanded(expanded: boolean) {
   if (!appWindow) return;
-  await appWindow.setSize(new LogicalSize(560, expanded ? 410 : 96));
+  await appWindow.setSize(new LogicalSize(560, expanded ? 450 : 62));
 }
 
 function App() {
@@ -48,16 +47,14 @@ function App() {
   useEffect(() => {
     if (!running) return;
     const timer = window.setInterval(() => {
-      setSeconds(value => {
-        if (value <= 1) {
-          setRunning(false);
-          return 0;
-        }
-        return value - 1;
-      });
+      setSeconds(value => Math.max(0, value - 1));
     }, 1000);
     return () => window.clearInterval(timer);
   }, [running]);
+
+  useEffect(() => {
+    if (seconds === 0 && running) setRunning(false);
+  }, [seconds, running]);
 
   useEffect(() => {
     if (!desktopAvailable || !appWindow) return;
@@ -68,7 +65,7 @@ function App() {
         if (!monitor || cancelled) return;
         const width = 560 * monitor.scaleFactor;
         const x = monitor.position.x + Math.round((monitor.size.width - width) / 2);
-        const y = monitor.position.y + Math.round(8 * monitor.scaleFactor);
+        const y = monitor.position.y;
         await appWindow.setPosition(new PhysicalPosition(x, y));
         await appWindow.setAlwaysOnTop(true);
         await appWindow.setSkipTaskbar(true);
@@ -95,13 +92,19 @@ function App() {
     };
   }, []);
 
-  const toggleExpanded = async () => {
-    const next = !expanded;
-    setExpanded(next);
-    await setWindowExpanded(next);
+  const expandNotch = () => {
+    if (expanded) return;
+    setExpanded(true);
+    void setWindowExpanded(true);
   };
 
-  const search = async (event: React.FormEvent) => {
+  const collapseNotch = () => {
+    if (!expanded) return;
+    setExpanded(false);
+    void setWindowExpanded(false);
+  };
+
+  const search = async (event: FormEvent) => {
     event.preventDefault();
     if (!track.trim()) return;
     setSearching(true);
@@ -132,7 +135,13 @@ function App() {
   return (
     <main className={`notch-app ${expanded ? "expanded" : "collapsed"}`}>
       <section className="notch-stage">
-        <button className="notch-pill" onClick={() => void toggleExpanded()} aria-expanded={expanded} aria-label={expanded ? "Collapse MyNotch" : "Expand MyNotch"}>
+        <section
+          className={`notch-shell ${expanded ? "is-expanded" : ""}`}
+          onPointerEnter={expandNotch}
+          onPointerLeave={collapseNotch}
+          aria-label="MyNotch"
+        >
+        <button className="notch-pill" onClick={() => setPanel("home")} aria-expanded={expanded} aria-label="Show MyNotch overview">
           <span className="pill-left">
             <span className="camera-lens"><i /></span>
             <span className="pill-wave"><i /><i /><i /><i /></span>
@@ -151,7 +160,7 @@ function App() {
           <section className="notch-panel">
             <header className="panel-header">
               <div className="panel-brand"><span className="brand-glyph"><Sparkles size={13} /></span><span>MYNOTCH</span><span className="live-label">LIVE</span></div>
-              <div className="panel-actions"><span className="panel-hint"><Command size={11} /> ESC to close</span><button className="close-button" onClick={() => void toggleExpanded()} aria-label="Close panel"><X size={15} /></button></div>
+              <div className="panel-actions"><span className="panel-hint">MOVE AWAY TO COLLAPSE · ESC TO CLOSE</span></div>
             </header>
 
             <nav className="panel-tabs" aria-label="Notch features">
@@ -206,6 +215,7 @@ function App() {
             )}
           </section>
         )}
+        </section>
       </section>
       <div className="bottom-glow" />
     </main>

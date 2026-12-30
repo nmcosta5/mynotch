@@ -8,14 +8,14 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Rust](https://img.shields.io/badge/Rust-stable-000000?logo=rust&logoColor=white)](https://www.rust-lang.org)
 
-**MyNotch is a notch, not a dashboard.** It is a small, transparent, always-on-top Windows utility that lives at the top-center of the desktop. Click the pill to expand a compact interactive panel; collapse it to return to a minimal status surface.
+**MyNotch is a notch, not a dashboard.** It is a small, transparent, always-on-top Windows utility that lives at the top-center of the desktop. Hover over the pill to expand the notch in place; move away to collapse it back to the compact status surface.
 
 ## Product principles
 
 - **Notch-only UI:** no full-screen workspace, sidebar, dashboard, or separate app pages.
-- **Native Windows presence:** borderless transparent window, always-on-top, hidden from the taskbar, and positioned at the top-center of the active monitor.
+- **Native Windows presence:** borderless transparent window, always-on-top, hidden from the taskbar, and flush with the top edge at the center of the active monitor.
 - **Compact by default:** the collapsed pill stays small and out of the way.
-- **Progressive disclosure:** controls and information appear inside the notch only when expanded.
+- **Progressive disclosure:** the same continuous notch grows on hover; controls and information unfold inside it without opening a second surface.
 - **Local-first:** preferences and app data remain on-device; optional online services are called only for their feature.
 - **Lightweight stack:** Rust + Tauri 2 + React + TypeScript; no Electron runtime.
 
@@ -70,7 +70,7 @@ The NSIS installer is written to `src-tauri/target/release/bundle/nsis/`. The po
 
 ## Current implementation status
 
-- Notch-only transparent window and compact/expanded layouts.
+- Notch-only transparent window with a single continuous, hover-expanded shell.
 - Top-center placement on the current monitor and always-on-top/taskbar behavior.
 - Live clock and date.
 - Focus timer with presets, pause, and reset.
